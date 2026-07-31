@@ -1,0 +1,333 @@
+/* ============================================================
+   水墨竹林 · DOM 排版层
+   挂轴式构图：左侧竖排书法 + 诗文 + 印章，右上导航，底部提示
+   ============================================================ */
+
+:root {
+  --paper: #f3ede0;
+  --ink: #1b1915;
+  --ink-mid: #4a453d;
+  --ink-light: #8d867a;
+  --seal: #b3342a;
+  --ease-out: cubic-bezier(0.22, 0.7, 0.2, 1);
+}
+
+/* ---------- 基础 ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none; /* 让鼠标事件穿透到 canvas 风场 */
+  z-index: 10;
+  overflow: hidden;
+  color: var(--ink);
+}
+
+.overlay a,
+.overlay .seal {
+  pointer-events: auto;
+}
+
+/* 入场：默认隐藏，.in 后按 --d 错峰浮现 */
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 1.3s var(--ease-out),
+    transform 1.3s var(--ease-out);
+  transition-delay: calc(var(--d, 0) * 0.22s + 0.15s);
+}
+.overlay.in .reveal {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- 顶部导航（横排小字）---------- */
+.nav {
+  position: absolute;
+  top: 4.5vh;
+  right: 5vw;
+  display: flex;
+  gap: 2.4rem;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.82rem;
+  letter-spacing: 0.35em;
+}
+
+.nav-link {
+  position: relative;
+  color: var(--ink-mid);
+  text-decoration: none;
+  padding-bottom: 6px;
+  transition: color 0.3s;
+}
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 0;
+  height: 2px;
+  background: var(--ink);
+  border-radius: 2px;
+  transform: translateX(-50%);
+  transition: width 0.35s var(--ease-out);
+}
+.nav-link:hover {
+  color: var(--ink);
+}
+.nav-link:hover::after,
+.nav-link.is-active::after {
+  width: 100%;
+}
+.nav-link.is-active {
+  color: var(--ink);
+}
+/* 激活项盖一枚小朱点 */
+.nav-link.is-active::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  right: -9px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--seal);
+}
+
+/* ---------- 左侧竖排书法标题（逐字挥毫）---------- */
+.scroll-head {
+  position: absolute;
+  left: 7vw;
+  top: 11vh;
+  display: flex;
+  flex-direction: row; /* 竖排块并排 */
+  align-items: flex-start;
+  gap: 2.6rem;
+}
+
+.title {
+  writing-mode: vertical-rl;
+  font-family: 'Ma Shan Zheng', 'KaiTi', cursive;
+  font-weight: 400;
+  font-size: clamp(3.6rem, 8.5vw, 6.8rem);
+  line-height: 1.1;
+  letter-spacing: 0.18em;
+  margin: 0;
+  color: var(--ink);
+  /* 极淡的墨晕，像笔锋渗开 */
+  text-shadow: 0 0 2px rgba(27, 25, 21, 0.18);
+}
+
+/* 每个字像落笔：从上方微坠 + 由虚入实 */
+.title-char {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(-16px);
+  filter: blur(6px);
+  transition:
+    opacity 0.9s var(--ease-out),
+    transform 0.9s var(--ease-out),
+    filter 0.9s var(--ease-out);
+  transition-delay: calc(0.35s + var(--cd, 0) * 0.3s);
+}
+.overlay.in .title-char {
+  opacity: 1;
+  transform: none;
+  filter: blur(0);
+}
+
+/* ---------- 竖排诗文 ---------- */
+.poem-block {
+  display: flex;
+  flex-direction: row;
+  gap: 1.1rem;
+  margin-top: 1.2rem;
+}
+
+.poem {
+  writing-mode: vertical-rl;
+  font-family: 'Zcool Xiaowei', 'Noto Serif SC', serif;
+  font-size: clamp(1rem, 1.7vw, 1.25rem);
+  line-height: 2.4;
+  letter-spacing: 0.32em;
+  color: var(--ink-mid);
+  margin: 0;
+}
+
+.poem-src {
+  writing-mode: vertical-rl;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.3em;
+  color: var(--ink-light);
+  margin: 0.4rem 0 0;
+}
+
+/* ---------- 朱红印章（纯 CSS，无图片）---------- */
+.seal-wrap {
+  margin-top: 0.6rem;
+  margin-left: 0.4rem;
+}
+
+.seal {
+  width: clamp(58px, 6.5vw, 78px);
+  height: clamp(58px, 6.5vw, 78px);
+  background: var(--seal);
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  transform: rotate(-4deg);
+  cursor: pointer;
+  /* 内纸色边框 = 印框 */
+  box-shadow:
+    inset 0 0 0 3.5px rgba(243, 237, 224, 0.92),
+    inset 0 0 0 5.5px var(--seal),
+    0 2px 10px rgba(27, 25, 21, 0.14);
+  /* 做旧斑驳 */
+  -webkit-mask-image: radial-gradient(
+      circle at 28% 24%,
+      transparent 0 1.5px,
+      #000 2.5px
+    ),
+    radial-gradient(circle at 74% 68%, transparent 0 1px, #000 2px),
+    radial-gradient(circle at 55% 40%, transparent 0 0.8px, #000 1.8px),
+    linear-gradient(#000, #000);
+  -webkit-mask-composite: source-over;
+  mask-composite: add;
+  opacity: 0.94;
+  transition: transform 0.25s var(--ease-out);
+}
+/* 按印：盖下去的一瞬 */
+.seal:hover {
+  transform: rotate(-5.5deg) scale(1.04);
+}
+.seal:active {
+  transform: rotate(-2deg) scale(0.92);
+}
+
+.seal-text {
+  writing-mode: vertical-rl;
+  font-family: 'Ma Shan Zheng', cursive;
+  font-size: clamp(1.15rem, 1.9vw, 1.5rem);
+  letter-spacing: 0.08em;
+  color: var(--paper);
+  line-height: 1.15;
+}
+
+/* ---------- 底部交互提示 ---------- */
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: 5.5vh;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  transition:
+    opacity 1.4s ease,
+    transform 1.4s ease;
+}
+/* 首次起风后，提示功成身退 */
+body.wind-found .hint {
+  opacity: 0 !important;
+  transform: translateX(-50%) translateY(10px);
+}
+
+/* 一笔横扫的墨线，入场后轻轻呼吸 */
+.hint-stroke {
+  display: block;
+  width: 74px;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--ink-mid) 22%,
+    var(--ink) 50%,
+    var(--ink-mid) 78%,
+    transparent
+  );
+  transform-origin: center;
+  animation: stroke-breathe 3.2s ease-in-out infinite;
+  animation-delay: 2s;
+}
+
+.hint-text {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.78rem;
+  letter-spacing: 0.42em;
+  text-indent: 0.42em; /* 视觉居中补偿 */
+  color: var(--ink-light);
+}
+
+@keyframes stroke-breathe {
+  0%, 100% { transform: scaleX(1); opacity: 0.85; }
+  50% { transform: scaleX(0.55); opacity: 0.5; }
+}
+
+/* ---------- 右下角落款 ---------- */
+.credit {
+  position: absolute;
+  right: 5vw;
+  bottom: 4.5vh;
+  margin: 0;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 0.68rem;
+  letter-spacing: 0.3em;
+  color: var(--ink-light);
+  opacity: 0.8;
+}
+
+/* ---------- noscript ---------- */
+.noscript {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: 'Noto Serif SC', serif;
+  color: var(--ink-mid);
+  letter-spacing: 0.2em;
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 640px) {
+  .scroll-head {
+    left: 6vw;
+    top: 9vh;
+    gap: 1.4rem;
+  }
+  .poem-block {
+    display: none; /* 小屏只留标题与印章 */
+  }
+  .nav {
+    gap: 1.4rem;
+    font-size: 0.74rem;
+    letter-spacing: 0.25em;
+  }
+  .credit {
+    display: none;
+  }
+}
+
+/* ---------- 减少动态 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .title-char {
+    transition: none;
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  .title-char {
+    transform: none;
+  }
+  .hint-stroke {
+    animation: none;
+  }
+  .seal,
+  .seal:hover,
+  .seal:active {
+    transform: rotate(-4deg);
+  }
+}

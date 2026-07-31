@@ -1,0 +1,40 @@
+/* ============================================================
+   水墨竹林 · 全局样式
+   ============================================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden; /* 落地页不滚动 */
+  background: #f3ede0; /* 宣纸底色，与 WebGL clearColor 一致 */
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+#app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+#scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair; /* 像执笔 */
+}
+
+::selection {
+  background: rgba(179, 52, 42, 0.25); /* 朱砂选区 */
+  color: #1b1915;
+}
